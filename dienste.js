@@ -23,7 +23,7 @@ window.SL_DIENSTE=function(a,b,c,kg){
  if(kg>70)r('UPS',0,0,'Höchstens 70 kg');
  else if(L>274||G>400)r('UPS',0,0,'Höchstens 274 cm lang und 400 cm Gurtmaß');
  else if(G>300)r('UPS',1,1,'Gilt als großes Paket, Abrechnung mit mindestens 40 kg');
- else if(L>100||B>76||kg>=25)r('UPS',1,1,'Zuschlag für zusätzliche Handhabung');
+ else if(L>100||B>76||kg>25)r('UPS',1,1,'Zuschlag für zusätzliche Handhabung');
  else r('UPS',1,0,ok);
  /* Hermes */
  if(kg>31.5)r('Hermes',0,0,'Höchstens 31,5 kg');

@@ -134,7 +134,7 @@ function run(e){
   });
   h+='</li>';
  });
- h+='</ol><div id="vpd"></div><div class="inl"><p><strong id="vpn"></strong><br>Alles landet in Ihrer Anfrage. Dort tragen Sie nur noch Ihre Kontaktdaten ein.</p><div class="vpb"><a class="btn" id="vpa" href="kontakt.html">Diesen Plan anfragen</a><a class="lnk" id="vpw" target="_blank" rel="noopener" href="https://wa.me/491639602938">Per WhatsApp senden</a></div></div>'+
+ h+='</ol><div id="vpd"></div><div class="inl"><p><strong id="vpn"></strong><br>Alles landet in Ihrer Anfrage. Dort tragen Sie nur noch Ihre Kontaktdaten ein.</p><div class="vpb"><a class="btn" id="vpa" href="kontakt.html">Diesen Plan anfragen</a><a class="lnk" id="vpw" target="_blank" rel="noopener" href="https://wa.me/491639602938">Per WhatsApp senden</a></div></div><div class="tip"><strong>Packen bei Ihnen verschiedene Leute?</strong><p>Drucken Sie eine Packkarte dazu. Karton, Polster und Verschluss sind schon eingetragen. <a id="vpp" href="packkarte.html">Packkarte drucken</a></p></div>'+
  '<p class="note">Der Plan ist eine Orientierung und keine Verpackungsprüfung. Es gelten die Bedingungen Ihres Transportdienstes. Für Leerraum in Versandverpackungen gilt in der EU künftig eine Grenze von 50 %, frühestens ab 2030. <a href="leerraum-verpackung-ppwr.html">Mehr dazu</a></p>';
  out.innerHTML=h;upd();var cm=document.getElementById('vpcm');if(cm)cm.addEventListener('click',function(){['l','b','h'].forEach(function(k){f.elements[k].value=String(Math.round(num(f.elements[k].value)*100)/10).replace('.',',')});run(1)});
  if(e)out.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});
@@ -155,7 +155,13 @@ function upd(){
  var ex=[];if(d.oben)ex.push('muss aufrecht stehen');if(d.nass)ex.push('vor Nässe schützen');if(d.wert)ex.push('wertvoll');if(d.logo)ex.push('mit eigenem Logo');
  var m='Anfrage aus dem Verpackungsplaner\nWare: '+ART[d.art].n+'\nMaße (L x B x H): '+fmt(d.l)+' x '+fmt(d.b)+' x '+fmt(d.h)+' mm\nGewicht: '+fmt(d.kg,1)+' kg\nVersand: '+WEG[d.weg]+(ex.length?'\nBesonderes: '+ex.join(', '):'')+'\n\nGewünschtes Material\n'+L.join('\n').replace(/×/g,'x');
  document.getElementById('vpn').textContent=n+(n===1?' Artikel ausgewählt':' Artikel ausgewählt');
- document.getElementById('vpw').setAttribute('href','https://wa.me/491639602938?text='+encodeURIComponent(m+(d.q?'\nMenge: '+d.q+' Sendungen im Monat':'')));
+ document.getElementById('vpw').setAttribute('href','https://wa.me/491639602938?text='+encodeURIComponent(m+(d.q?'\nMenge: '+d.q+' Sendungen im Monat':'')+'\n\nFirma: \nLieferort: '));
+ var A=L.join('\n'),pk={po:[]},km=/Karton (\d+ × \d+ × \d+)/.exec(v?v.getAttribute('data-q'):'');
+ if(v){var vt=v.parentNode.textContent;pk.kg=km?km[1]:v.getAttribute('data-r')==='karton'?'nach Maß':v.parentNode.querySelector('strong').textContent;if(km)pk.kw=/[Zz]weiwellig/.test(vt)?'zweiwellig':/[Ee]inwellig/.test(vt)?'einwellig':''}
+ if(/Luftpolster(folie|kissen)/.test(A))pk.po.push('Luftpolsterfolie');if(/papier/i.test(A.replace(/Papiere:.*|Begleitpapier\w*/g,'')))pk.po.push('Papier');if(/Rollenwellpappe/.test(A))pk.po.push('Wellpappe');if(/chips/i.test(A))pk.po.push('Chips');
+ var az=[];if(d.oben)az.push('Muss aufrecht stehen');if(d.nass)az.push('Vor Nässe schützen');if(d.schein)az.push('Lieferschein außen');az.forEach(function(t,q){pk['ac'+(q?q+1:'')]=t});
+ if(!nk){pk.v=d.kg<=12?'nur Mitte':d.kg<=25?'Mitte und Kanten':'plus quer'}
+ var pj=JSON.stringify(pk),pp=document.getElementById('vpp');pp.setAttribute('href','packkarte.html?d='+encodeURIComponent(pj));pp.onclick=function(){try{sessionStorage.setItem('slpk',pj)}catch(x){}};
  document.getElementById('vpa').setAttribute('href','kontakt.html?p=sonstiges'+(d.q?'&q='+encodeURIComponent(d.q+' Sendungen im Monat'):'')+'&n='+encodeURIComponent(m));
 }
 f.addEventListener('submit',run);

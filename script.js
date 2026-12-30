@@ -23,7 +23,7 @@ if(P.get('q'))f.elements.q.value=P.get('q').slice(0,60);
 f.addEventListener('submit',function(e){e.preventDefault();var x=function(k){return f.elements[k].value.trim()};if(x('web'))return;
 var ps=B.filter(function(c){return c.checked}).map(function(c){return c.value}).join(', ');
 var bt=art()+' über die Website';
-var body='Anfrage: '+art()+'\nUnternehmen: '+x('u')+'\nAnsprechpartner: '+x('a')+'\nE-Mail: '+x('m')+(x('t')?'\nTelefon: '+x('t'):'')+(ps?'\nArtikel: '+ps:'')+(x('q')?'\nBestellung: '+x('q'):'')+'\n\n'+x('n');
+var body='Anfrage: '+art()+'\nUnternehmen: '+x('u')+'\nAnsprechpartner: '+x('a')+'\nLieferort: '+x('o')+'\nE-Mail: '+x('m')+(x('t')?'\nTelefon: '+x('t'):'')+(ps?'\nArtikel: '+ps:'')+(x('q')?'\nBestellung: '+x('q'):'')+'\n\n'+x('n');
 var fb=document.getElementById('fb'),ft=document.getElementById('fbt');
 if(fb&&ft){ft.value='An: info@sl-verpackungen.de\nBetreff: '+bt+'\n\n'+body;fb.hidden=false}
 location.href='mailto:info@sl-verpackungen.de?subject='+encodeURIComponent(bt)+'&body='+encodeURIComponent(body)});
