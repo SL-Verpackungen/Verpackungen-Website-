@@ -6,6 +6,10 @@ var c=[].slice.call(s.querySelectorAll('input:checked')),o=s.querySelector('.sel
 var k=[];c.forEach(function(i){var v=i.getAttribute('data-c');if(k.indexOf(v)<0)k.push(v)});
 var u='v=1&p='+k.join(',')+'&n='+encodeURIComponent('Branche: '+s.getAttribute('data-b')+'\n\nArtikel und Menge:\n'+c.map(function(i){return i.value+': '}).join('\n'));
 try{sessionStorage.setItem('slq',u)}catch(x){}location.href='kontakt.html?'+u})});
+var ph=document.getElementById('ph');if(ph)ph.addEventListener('submit',function(e){e.preventDefault();var o=ph.querySelector('.er'),q=null;
+['l','b','h','kg'].forEach(function(k){var x=ph.elements[k],s=!/[1-9]/.test(x.value);x.setAttribute('aria-invalid',s);if(s)q=q||x});
+if(q){o.textContent='Bitte alle drei Maße und das Gewicht eintragen.';q.focus();return}o.textContent='';
+var u=['art','weg','l','b','h','kg'].map(function(k){return k+'='+encodeURIComponent(ph.elements[k].value.trim())}).join('&');try{sessionStorage.setItem('slp',u)}catch(x){}location.href='verpackungsplaner.html?'+u});
 var f=document.getElementById('f');if(!f)return;var sq='';try{sq=sessionStorage.getItem('slq')||'';sessionStorage.removeItem('slq')}catch(x){}
 var m={stretchfolie:'Stretchfolie',klebeband:'Klebeband',kartons:'Kartons',kartonagen:'Kartons',zubehoer:'Füllmaterial und Zubehör',versandtaschen:'Versandtaschen',sonstiges:'Sonstiges'},P=new URLSearchParams(location.search||sq);
 var B=[].slice.call(f.querySelectorAll('[name=p]'));
