@@ -1,8 +1,8 @@
-# Optional: Datei in .htaccess umbenennen, erst nach Rücksprache mit IONOS/Betreuer
+# Optional: Datei in .htaccess umbenennen, erst nach Rücksprache mit IONOS oder dem Betreuer
 RewriteEngine On
 RewriteCond %{HTTPS} off [OR]
-RewriteCond %{HTTP_HOST} ^www\. [NC]
-RewriteRule ^(.*)$ https://sl-verpackungen.de/$1 [R=301,L]
+RewriteCond %{HTTP_HOST} !^www\. [NC]
+RewriteRule ^(.*)$ https://www.sl-verpackungen.de/$1 [R=301,L]
 <IfModule mod_expires.c>
 ExpiresActive On
 ExpiresByType image/png "access plus 1 year"
