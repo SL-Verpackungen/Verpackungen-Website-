@@ -42,13 +42,17 @@ function fuellen(){
  wege.querySelector('[data-w=wa]').href='https://wa.me/'+WA+'?text='+encodeURIComponent(t);
 }
 function auswahl(titel){fuellen();wege.querySelector('strong').textContent=titel;wege.hidden=false;wege.focus({preventScroll:true});wege.scrollIntoView({block:'center',behavior:'smooth'})}
-wege.querySelector('button').addEventListener('click',function(){
- var b=this,t=anfrage(),ok=function(){b.textContent='Kopiert'};
- function alt(){var x=document.createElement('textarea');x.value=t;x.style.position='fixed';x.style.opacity=0;document.body.appendChild(x);x.select();try{if(document.execCommand('copy'))ok()}catch(y){}x.remove()}
- if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,alt);else alt();
-});
+function kopieren(fertig){
+ var t=anfrage();
+ function alt(){var x=document.createElement('textarea'),ok=false;x.value=t;x.style.position='fixed';x.style.opacity=0;document.body.appendChild(x);x.select();try{ok=document.execCommand('copy')}catch(y){}x.remove();if(ok)fertig()}
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(fertig,alt);else alt();
+}
+var k2=wege.querySelector('.k2'),K2=k2.innerHTML;
+k2.addEventListener('click',function(e){var b=e.target.closest('button');if(b)kopieren(function(){b.textContent='Kopiert'})});
+/* Ohne eingerichtetes E-Mail-Programm öffnet sich nichts: Text gleich mit kopieren und das sagen */
+wege.querySelector('[data-w=mail]').addEventListener('click',function(){kopieren(function(){k2.innerHTML='Kein E-Mail-Programm geöffnet? Der Text ist schon kopiert. Fügen Sie ihn in eine neue E-Mail an <span class="nb">'+MAIL+'</span> ein.'})});
 /* Ändert der Kunde noch etwas, wird der Text neu erzeugt */
-f.addEventListener('input',function(){zeigen();er.textContent='';wege.querySelector('button').textContent='Text kopieren';if(!wege.hidden)fuellen()});
+f.addEventListener('input',function(){zeigen();er.textContent='';k2.innerHTML=K2;if(!wege.hidden)fuellen()});
 
 var laeuft=false;
 f.addEventListener('submit',function(e){
