@@ -144,3 +144,5 @@ form[data-anfrage] .datei{position:relative;display:block;border:1.5px dashed #B
 form[data-anfrage] .er{margin:0;color:#8c1d18;font-weight:500}form[data-anfrage] .er:empty{display:none}form[data-anfrage] [disabled]{opacity:.7;cursor:default}
 @media(max-width:700px){.kl{grid-template-columns:minmax(0,1fr);gap:12px}.kl li{padding:22px 20px}}
 .pickl li span{text-wrap:balance}
+.wege{background:var(--gl);color:var(--ink);border:1.5px solid var(--gold);border-radius:12px;padding:20px;display:grid;gap:12px;outline:0}.wege[hidden]{display:none}.wege strong{font-weight:500;font-size:1.125rem;line-height:1.35}.wege p{margin:0;font-size:1rem;color:var(--ink)}.wege>div{display:flex;flex-wrap:wrap;gap:10px}.wege .btn{margin:0;width:auto}.wege .btn.wab,.wege .btn.wab:hover{background:#0F7A41;color:#fff}.wege .k2{font-size:.9375rem}.wege button{font:inherit;color:inherit;background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.note.foto{margin:0}
+.wege .btn{display:flex;justify-content:center;text-align:center}.wege .nb{white-space:nowrap}

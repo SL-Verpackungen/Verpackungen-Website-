@@ -1,61 +1,67 @@
 /* Anfrageformular (Startseite und Kontaktseite).
-   Wie auf der ersten Website: name, company, email und message gehen über FormSubmit
-   direkt an info@sl-verpackungen.de, danach öffnet sich danke.html. */
+   Ohne Schlüssel: Der Kunde sendet die fertig ausgefüllte Anfrage per E-Mail oder WhatsApp.
+   Mit Schlüssel von web3forms.com: Die Anfrage geht direkt an info@sl-verpackungen.de, danach öffnet
+   sich danke.html. Klappt das einmal nicht, erscheinen automatisch wieder E-Mail und WhatsApp.
+   Vor dem Eintragen die Datenschutzerklärung um Web3Forms ergänzen. */
+var WEB3FORMS_SCHLUESSEL='';
+
 (function(){
 var f=document.querySelector('form[data-anfrage]');if(!f)return;
-var q=function(s){return f.querySelector(s)},qa=function(s){return [].slice.call(f.querySelectorAll(s))},er=q('.er'),knopf=q('[type=submit]'),text=knopf.textContent,fotos=q('#fotos'),liste=q('#fotoliste'),msg=f.elements.message,art=f.elements.Anfrage;
-function versteckt(n){var i=document.createElement('input');i.type='hidden';i.name=n;f.appendChild(i);return i}
-
-/* Ausgewählte Artikel stehen in der E-Mail in einer Zeile */
-var wahl=versteckt('Artikel');qa('[data-k]').forEach(function(c){c.removeAttribute('name')});
+var MAIL='info@sl-verpackungen.de',WA='491639602938';
+var q=function(s){return f.querySelector(s)},qa=function(s){return [].slice.call(f.querySelectorAll(s))},E=f.elements,er=q('.er'),knopf=q('[type=submit]'),text=knopf.textContent,art='Angebot',plan='';
+if(E.Anfrage)art=E.Anfrage.value;
 function artikel(){return qa('[data-k]:checked').map(function(c){return c.getAttribute('data-n')})}
 
 /* Vorbelegung aus Links wie kontakt.html?v=1&p=stretchfolie&n=... */
 var m='';try{m=sessionStorage.getItem('slq')||'';sessionStorage.removeItem('slq')}catch(x){}
 var P=new URLSearchParams(location.search.length>1?location.search:m);
 (P.get('p')||'').split(',').forEach(function(k){qa('[data-k]').forEach(function(c){if(c.getAttribute('data-k')===k)c.checked=true})});
-if(P.get('v'))art.value='Vergleichsangebot';
-if(P.get('n'))msg.value=P.get('n').slice(0,3800);
-if(P.get('q'))msg.value=(msg.value.trim()+'\nBestellrhythmus: '+P.get('q').slice(0,60)).trim();
-/* Vorschlag aus dem Verpackungsplaner geht nur an uns mit */
-if(P.get('plan'))try{var v=sessionStorage.getItem('slplan');if(v)versteckt('Planer_Vorschlag').value=v.slice(0,4000)}catch(x){}
+if(P.get('v'))art='Vergleichsangebot';
+if(P.get('n'))E.message.value=P.get('n').slice(0,1400);
+if(P.get('q'))E.message.value=(E.message.value.trim()+'\nBestellrhythmus: '+P.get('q').slice(0,60)).trim();
+if(P.get('plan'))try{plan=(sessionStorage.getItem('slplan')||'').slice(0,4000)}catch(x){}
 
 function zeigen(){
  var a=artikel(),w=q('.wahl'),kh=document.getElementById('kh'),kl=document.getElementById('kl');
- wahl.value=a.join(', ');wahl.disabled=!a.length;
  if(w)w.textContent=a.length?a.join(', '):'Noch nichts ausgewählt';
- if(kh&&art.value==='Vergleichsangebot'){kh.textContent='Vergleichsangebot anfordern';kl.textContent='Ein Foto vom Etikett oder der Artikel und die Menge genügen. Den Rest klären wir mit Ihnen.'}
+ if(kh&&art==='Vergleichsangebot'){kh.textContent='Vergleichsangebot anfordern';kl.textContent='Ein Foto vom Etikett oder der Artikel und die Menge genügen. Den Rest klären wir mit Ihnen.'}
 }
-f.addEventListener('change',function(e){zeigen();er.textContent='';if(e.target===fotos)liste.textContent=fotos.files.length?(fotos.files.length===1?'1 Foto ausgewählt':fotos.files.length+' Fotos ausgewählt'):''});
 zeigen();
 
-/* Fotos verkleinern: schneller Versand, und Standortangaben im Bild fallen weg */
-function kleiner(d){return new Promise(function(ok){
- if(!/^image\//.test(d.type))return ok(d);
- var u=URL.createObjectURL(d),i=new Image();
- i.onload=function(){var k=Math.min(1,1800/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*k);c.height=Math.round(i.naturalHeight*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(function(b){ok(b?new File([b],d.name.replace(/\.\w+$/,'')+'.jpg',{type:'image/jpeg'}):d)},'image/jpeg',.82)};
- i.onerror=function(){URL.revokeObjectURL(u);ok(d)};i.src=u})}
+/* Fertiger Text für E-Mail und WhatsApp */
+function anfrage(){
+ var a=artikel(),n=E.message.value.trim(),u=E.company.value.trim();
+ return 'Hallo Herr Sobenko,\n\nich bitte um ein '+art+'.\n\n'+(a.length?'Artikel: '+a.join(', ')+'\n':'')+(n?n+'\n':'')+'\nName: '+E.name.value.trim()+(u?'\nUnternehmen: '+u:'')+'\nE-Mail: '+E.email.value.trim();
+}
+var wege=document.createElement('div');wege.className='wege';wege.hidden=true;wege.tabIndex=-1;
+wege.innerHTML='<strong></strong><p>Ihre Angaben sind schon eingetragen. Fotos hängen Sie dort einfach an.</p><div><a class="btn" data-w="mail">Per E-Mail senden</a><a class="btn wab" data-w="wa" target="_blank" rel="noopener">Per WhatsApp senden</a></div><p class="k2">Öffnet sich nichts? <button type="button">Text kopieren</button> und an <span class="nb">'+MAIL+'</span> schicken.</p>';
+knopf.parentNode.insertBefore(wege,knopf.nextSibling);
+function fuellen(){
+ var t=anfrage();
+ wege.querySelector('[data-w=mail]').href='mailto:'+MAIL+'?subject='+encodeURIComponent('Neue Anfrage über sl-verpackungen.de')+'&body='+encodeURIComponent(t.replace(/\n/g,'\r\n'));
+ wege.querySelector('[data-w=wa]').href='https://wa.me/'+WA+'?text='+encodeURIComponent(t);
+}
+function auswahl(titel){fuellen();wege.querySelector('strong').textContent=titel;wege.hidden=false;wege.focus({preventScroll:true});wege.scrollIntoView({block:'center',behavior:'smooth'})}
+wege.querySelector('button').addEventListener('click',function(){
+ var b=this,t=anfrage(),ok=function(){b.textContent='Kopiert'};
+ function alt(){var x=document.createElement('textarea');x.value=t;x.style.position='fixed';x.style.opacity=0;document.body.appendChild(x);x.select();try{if(document.execCommand('copy'))ok()}catch(y){}x.remove()}
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,alt);else alt();
+});
+/* Ändert der Kunde noch etwas, wird der Text neu erzeugt */
+f.addEventListener('input',function(){zeigen();er.textContent='';wege.querySelector('button').textContent='Text kopieren';if(!wege.hidden)fuellen()});
 
 var laeuft=false;
-function sperren(){laeuft=true;knopf.disabled=true;knopf.textContent='Wird gesendet …';er.textContent=''}
-function frei(){laeuft=false;knopf.disabled=false;knopf.textContent=text}
 f.addEventListener('submit',function(e){
- if(laeuft){e.preventDefault();return}
- if(!artikel().length&&!msg.value.trim()&&!fotos.files.length){e.preventDefault();er.textContent='Bitte schreiben Sie kurz, was Sie benötigen.';msg.focus();return}
- if(!/(^|\.)sl-verpackungen\.de$/.test(location.hostname)){e.preventDefault();er.textContent='Das ist die Vorschau. Auf www.sl-verpackungen.de wird die Anfrage jetzt direkt abgeschickt.';return}
- /* ohne Foto: ganz normal absenden, genau wie beim ersten Formular */
- if(!fotos.files.length){fotos.disabled=true;sperren();return}
- /* mit Foto: erst verkleinern, dann mit Anhang absenden */
- e.preventDefault();sperren();
- Promise.all([].slice.call(fotos.files,0,4).map(kleiner)).then(function(d){
-  if(d.reduce(function(s,x){return s+x.size},0)>9e6)throw new Error('gross');
-  qa('.foto-teil').forEach(function(x){x.remove()});
-  d.forEach(function(x,n){var t=new DataTransfer(),i=document.createElement('input');t.items.add(x);i.type='file';i.name=n?'attachment'+(n+1):'attachment';i.className='foto-teil';i.hidden=true;i.files=t.files;f.appendChild(i)});
-  fotos.disabled=true;f.enctype='multipart/form-data';HTMLFormElement.prototype.submit.call(f);
- }).catch(function(x){fotos.disabled=false;frei();er.textContent=x.message==='gross'?'Die Fotos sind zusammen zu groß. Bitte wählen Sie weniger Fotos aus oder schicken Sie sie per WhatsApp.':'Das hat nicht geklappt. Bitte rufen Sie uns an oder schreiben Sie an info@sl-verpackungen.de.'});
+ e.preventDefault();if(laeuft||E.botcheck.checked)return;
+ if(!artikel().length&&!E.message.value.trim()){er.textContent='Bitte schreiben Sie kurz, was Sie benötigen.';E.message.focus();return}
+ er.textContent='';
+ if(!WEB3FORMS_SCHLUESSEL)return auswahl('Fast fertig. Wie möchten Sie senden?');
+ laeuft=true;knopf.disabled=true;knopf.textContent='Wird gesendet …';
+ var d={access_key:WEB3FORMS_SCHLUESSEL,subject:'Neue Anfrage über sl-verpackungen.de',from_name:'Website S&L Verpackungen',replyto:E.email.value.trim(),name:E.name.value.trim(),company:E.company.value.trim(),email:E.email.value.trim(),message:E.message.value.trim()||'-',Artikel:artikel().join(', '),Anfrage:art,Seite:E.Seite.value};
+ if(plan)d.Planer_Vorschlag=plan;
+ var ab=new AbortController(),uhr=setTimeout(function(){ab.abort()},15000);
+ fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(d),signal:ab.signal}).then(function(r){if(!r.ok)throw 0;location.href='danke.html'}).catch(function(){auswahl('Das automatische Senden klappt gerade nicht. Bitte senden Sie so:')}).then(function(){clearTimeout(uhr);laeuft=false;knopf.disabled=false;knopf.textContent=text});
 });
-/* Zurück-Taste nach dem Absenden */
-addEventListener('pageshow',function(){qa('.foto-teil').forEach(function(x){x.remove()});fotos.disabled=false;f.enctype='application/x-www-form-urlencoded';frei();zeigen()});
 })();
 /* Der schwebende WhatsApp-Knopf soll das Formular nicht verdecken */
 (function(){var w=document.querySelector('a.wa'),f=document.querySelector('form[data-anfrage]');if(!w||!f||!('IntersectionObserver'in window))return;
