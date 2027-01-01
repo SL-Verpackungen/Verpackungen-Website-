@@ -8,3 +8,8 @@ o.textContent='';var a=f.elements.wa.value.trim().slice(0,200);
 var t='Karton nach Maß\nInnenmaß: '+z('l')+' × '+z('b')+' × '+z('h')+' mm (L × B × H)\nBauart: '+(f.elements.fc.value.indexOf('0')===0?'FEFCO ':'')+f.elements.fc.value+'\nStärke: '+f.elements.we.value+'\nStückzahl: '+z('st')+(a?'\nInhalt: '+a:'');
 var u='p=kartons&n='+encodeURIComponent(t);try{sessionStorage.setItem('slq',u)}catch(x){}location.href='kontakt.html?'+u});
 })();
+
+(function(){var f=document.getElementById('mf');if(!f)return;var M=[].map.call(f.querySelectorAll('[data-mehr]'),function(x){return x.closest('label')});if(!M.length)return;
+M.forEach(function(l){l.hidden=true});var b=document.createElement('button');b.type='button';b.className='lnk mehr';b.textContent='Weitere '+M.length+' Bauarten zeigen';
+var w=f.querySelectorAll('.fx');w=w[w.length-1];w=w.closest('.fxl')||w.parentNode;w.insertAdjacentElement('afterend',b);
+b.addEventListener('click',function(){M.forEach(function(l){l.hidden=false});b.remove();var i=M[0].querySelector('input');if(i)i.focus()})})();
